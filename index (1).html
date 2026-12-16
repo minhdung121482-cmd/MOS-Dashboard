@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaic | Interactive EBITDA &amp; Valuation Dashboard</title>
+<style>body{margin:0;background:#f3f5f7} </style>
+</head>
+<body>
+<style>
+.mos-dashboard{color-scheme:light;--ink:#17242e;--muted:#586675;--line:#dce2e7;--accent:#126a62;--bg:#f3f5f7}
+.mos-dashboard *{box-sizing:border-box}
+.mos-dashboard{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.mos-dashboard{max-width:850px;margin:32px auto;padding:0 20px 30px}
+.mos-dashboard h1{font-size:26px;letter-spacing:-.5px;margin:0}
+.mos-dashboard h2{font-size:17px;margin:0}
+.mos-dashboard .muted,.mos-dashboard small{color:var(--muted)}
+.mos-dashboard header{margin-bottom:16px}
+.mos-dashboard .panel{background:white;border:1px solid var(--line);border-radius:12px;padding:22px;margin:14px 0}
+.mos-dashboard .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mos-dashboard .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px}
+.mos-dashboard .metric span{display:block;font-size:12px;color:var(--muted)}
+.mos-dashboard .metric strong{display:block;font-size:25px;font-variant-numeric:tabular-nums;letter-spacing:-.6px;margin-top:2px}
+.mos-dashboard .results{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mos-dashboard .results strong{font-size:32px;color:var(--accent)}
+.mos-dashboard .control{padding:15px 0;border-bottom:1px solid #edf0f2}
+.mos-dashboard .control:last-child{border-bottom:0;padding-bottom:0}
+.mos-dashboard .control label{font-weight:600}
+.mos-dashboard .control output{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mos-dashboard input[type=range]{display:block;width:100%;accent-color:var(--accent);margin:12px 0 5px;cursor:grab;min-height:22px}
+.mos-dashboard input[type=range]:active{cursor:grabbing}
+.mos-dashboard .ends{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.mos-dashboard .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mos-dashboard button{font:inherit;background:#fff;border:1px solid #cbd3da;border-radius:7px;padding:8px 12px;color:var(--ink);cursor:pointer}
+.mos-dashboard button:hover,.mos-dashboard button:focus-visible{border-color:var(--accent)}
+.mos-dashboard .choices button{text-align:left;font-size:12px;color:var(--muted);padding:7px 10px}
+.mos-dashboard .choices strong{display:block;font-size:15px;color:var(--ink)}
+.mos-dashboard .choices button[aria-pressed=true]{background:#eaf5f2;border-color:var(--accent)}
+.mos-dashboard summary{cursor:pointer;font-weight:650}
+.mos-dashboard details[open] summary{margin-bottom:7px}
+.mos-dashboard footer{font-size:12px;color:var(--muted)}
+.mos-dashboard p{margin:8px 0}
+.mos-dashboard a{color:var(--accent)}
+.mos-dashboard .hint{font-size:12px;color:var(--muted);margin:8px 0}
+.mos-dashboard .tagline{font-size:13px;color:var(--muted);margin-top:3px}
+@media(max-width:520px){.mos-dashboard{margin:18px auto;padding:0 12px}
+.mos-dashboard .panel{padding:15px}
+.mos-dashboard .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mos-dashboard .metric strong{font-size:23px}
+.mos-dashboard .results strong{font-size:27px}
+.mos-dashboard .choices button{padding:6px}
+.mos-dashboard .row{gap:8px}
+.mos-dashboard h1{font-size:23px}}
+.mos-dashboard .metric input[type=number]{display:block;width:100%;min-width:0;max-width:200px;background:#f8fafb;border:1px solid #cbd3da;border-radius:7px;color:var(--ink);font:600 21px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:8px 9px;margin-top:5px}
+.mos-dashboard .metric input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.mos-dashboard .metric label{display:block;font-size:12px;color:var(--muted)}
+.mos-dashboard .metric input[aria-invalid=true]{border-color:#b42318}
+.mos-dashboard .market-head{margin-bottom:14px}
+.mos-dashboard .market-head h2{font-size:17px}
+.mos-dashboard .market-note{margin:12px 0 0}
+.mos-dashboard .results{position:relative}
+.mos-dashboard .error{color:#b42318}
+.mos-dashboard .metric .unit{font-size:11px;margin-top:3px}
+.mos-dashboard .control output{min-width:60px;text-align:right}
+.mos-dashboard input[type=range]{touch-action:auto}
+.mos-dashboard .actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:520px){.mos-dashboard .metric input[type=number]{font-size:18px;padding:7px}
+.mos-dashboard .market-head{align-items:flex-start}}
+.mos-dashboard input[type=range]{appearance:none;-webkit-appearance:none;height:32px;min-height:32px;background:transparent;touch-action:auto;opacity:1}
+.mos-dashboard input[type=range]::-webkit-slider-runnable-track{height:8px;background:#b5cfcb;border-radius:8px}
+.mos-dashboard input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#126a62;border:2px solid white;box-shadow:0 0 0 1px #126a62;margin-top:-9px}
+.mos-dashboard input[type=range]::-moz-range-track{height:8px;background:#b5cfcb;border-radius:8px}
+.mos-dashboard input[type=range]::-moz-range-thumb{width:24px;height:24px;background:#126a62;border:2px solid white;border-radius:50%}
+.mos-dashboard .preview-warning{border:1px solid #d5b678;background:#fff8e9;color:#654b1c;border-radius:9px;padding:12px;margin:12px 0;font-size:13px}
+.mos-dashboard [hidden]{display:none!important}
+.mos-dashboard{width:100%;box-sizing:border-box;text-align:left;} .mos-dashboard input[type=range]{padding:0;border:0;box-shadow:none;max-width:none;} .mos-dashboard button{text-transform:none;letter-spacing:normal;line-height:1.3;} .mos-dashboard .spread{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;} .mos-dashboard .spread strong{font-size:23px;color:var(--accent);} .mos-dashboard .panel{min-width:0;} .mos-dashboard .metric strong{overflow-wrap:anywhere;} .mos-dashboard .preview-warning{margin-top:8px;} .mos-dashboard .metric input[type=number]{box-sizing:border-box;} .mos-dashboard h1,.mos-dashboard h2{color:var(--ink);line-height:1.3;}
+
+</style>
+<div class="mos-dashboard" data-mos-dashboard="">
+<header><h1>Mosaic (NYSE: MOS)</h1><div class="tagline">FY2027 EBITDA scenario · USD · Market snapshot: 11 December 2026</div></header><div class="preview-warning" data-mos-id="preview-warning" id="mos-preview-warning" role="status"><strong>Live calculations are not active.</strong> Open the published GitHub Pages address in a regular browser. File previews may block JavaScript.</div>
+<section aria-label="Valuation metrics" class="panel"><div class="row market-head"><h2>Market valuation</h2><button data-mos-id="reset-market" id="mos-reset-market" type="button">Reset market data</button></div><div class="metrics">
+<div class="metric"><label for="mos-market-price">Share price (USD)</label><input data-mos-id="market-price" id="mos-market-price" inputmode="decimal" min="0" step="0.01" type="number" value="20.67"/></div>
+<div class="metric"><span>Market cap (estimated)</span><strong data-mos-id="market-cap" id="mos-market-cap">$6.57B</strong><span class="unit">317.9M implied shares</span></div>
+<div class="metric"><label for="mos-market-ev">Enterprise value (USD M)</label><input data-mos-id="market-ev" id="mos-market-ev" inputmode="decimal" min="0" step="any" type="number" value="12420"/></div>
+<div class="metric"><label for="mos-market-ebitda">TTM reported adjusted EBITDA (USD M)</label><input data-mos-id="market-ebitda" id="mos-market-ebitda" inputmode="decimal" step="any" type="number" value="1652"/></div>
+<div class="metric"><label for="mos-market-multiple">TTM EV/reported adj. EBITDA (x)</label><input data-mos-id="market-multiple" id="mos-market-multiple" inputmode="decimal" min="0.01" step="any" type="number" value="7.52"/></div></div>
+<p class="hint market-note">Edit the market inputs as new data arrives. A blank reported multiple means it is not meaningful. EV and reported EBITDA automatically update the TTM multiple. Editing the multiple directly recalculates reported EBITDA using the entered EV. Share price updates estimated market cap; EV remains an independent input.</p><p class="hint error" data-mos-id="market-error" hidden="" id="mos-market-error" role="status"></p>
+<div aria-live="polite" class="results"><div class="metric"><span>Calculated adjusted EBITDA</span><strong data-mos-id="ebitda" id="mos-ebitda">$1.897B</strong></div><div class="metric"><span>EV/calculated EBITDA</span><strong data-mos-id="multiple" id="mos-multiple">6.55x</strong></div></div><div class="spread"><span>DAP–sulfur adjusted price spread (USD/t)</span><strong data-mos-id="spread" id="mos-spread">$584.0</strong></div><p class="hint" data-mos-id="proforma" hidden="" id="mos-proforma">Pro forma EV: <strong data-mos-id="ev" id="mos-ev">$12.42B</strong></p></section>
+<section class="panel"><div class="row"><h2>Commodity prices</h2><button data-mos-id="reset" id="mos-reset" type="button">Reset FY2027</button></div><p class="hint">Drag a slider or select a historical price reference. Reset restores the agreed forward scenario.</p><div data-mos-id="commodities" id="mos-commodities"><div class="control"><div class="row"><label for="mos-slider-dap">DAP selling price</label><output data-mos-id="value-dap" for="mos-slider-dap" id="mos-value-dap">$830</output></div><input data-mos-id="slider-dap" id="mos-slider-dap" max="950" min="300" step="1" type="range" value="830"/><div class="ends"><span>$300</span><span>$950</span></div><div class="choices"><button aria-pressed="false" data-price="310" type="button">Trough reference<strong>$310</strong></button><button aria-pressed="false" data-price="573" type="button">Mid reference<strong>$573</strong></button><button aria-pressed="false" data-price="838" type="button">High reference<strong>$838</strong></button></div></div><div class="control"><div class="row"><label for="mos-slider-mop">MOP selling price</label><output data-mos-id="value-mop" for="mos-slider-mop" id="mos-value-mop">$265</output></div><input data-mos-id="slider-mop" id="mos-slider-mop" max="650" min="175" step="1" type="range" value="265"/><div class="ends"><span>$175</span><span>$650</span></div><div class="choices"><button aria-pressed="false" data-price="181" type="button">Trough reference<strong>$181</strong></button><button aria-pressed="false" data-price="255" type="button">Mid reference<strong>$255</strong></button><button aria-pressed="false" data-price="632" type="button">High reference<strong>$632</strong></button></div></div><div class="control"><div class="row"><label for="mos-slider-rock">Phosphate rock</label><output data-mos-id="value-rock" for="mos-slider-rock" id="mos-value-rock">$91</output></div><input data-mos-id="slider-rock" id="mos-slider-rock" max="140" min="50" step="1" type="range" value="91"/><div class="ends"><span>$50</span><span>$140</span></div><div class="choices"><button aria-pressed="false" data-price="61" type="button">Trough reference<strong>$61</strong></button><button aria-pressed="false" data-price="80" type="button">Mid reference<strong>$80</strong></button><button aria-pressed="false" data-price="125" type="button">High reference<strong>$125</strong></button></div></div><div class="control"><div class="row"><label for="mos-slider-sulfur">Sulfur</label><output data-mos-id="value-sulfur" for="mos-slider-sulfur" id="mos-value-sulfur">$615</output></div><input data-mos-id="slider-sulfur" id="mos-slider-sulfur" max="1000" min="50" step="1" type="range" value="615"/><div class="ends"><span>$50</span><span>$1000</span></div><div class="choices"><button aria-pressed="false" data-price="83" type="button">Trough reference<strong>$83</strong></button><button aria-pressed="false" data-price="181" type="button">Mid reference<strong>$181</strong></button><button aria-pressed="false" data-price="825" type="button">High reference<strong>$825</strong></button></div></div><div class="control"><div class="row"><label for="mos-slider-ammonia">Ammonia</label><output data-mos-id="value-ammonia" for="mos-slider-ammonia" id="mos-value-ammonia">$600</output></div><input data-mos-id="slider-ammonia" id="mos-slider-ammonia" max="1150" min="200" step="1" type="range" value="600"/><div class="ends"><span>$200</span><span>$1150</span></div><div class="choices"><button aria-pressed="false" data-price="287" type="button">Trough reference<strong>$287</strong></button><button aria-pressed="false" data-price="435" type="button">Mid reference<strong>$435</strong></button><button aria-pressed="false" data-price="619" type="button">High reference<strong>$619</strong></button></div></div></div></section>
+<section class="panel"><details data-mos-id="advanced" id="mos-advanced"><summary>Operating assumptions and divestitures</summary><p class="hint">Annual operating assumptions are FY2027 scenario estimates informed by published guidance, not formal FY2027 forecasts.</p><div data-mos-id="operations" id="mos-operations"><div class="control"><div class="row"><label for="mos-slider-vp">Phosphate sales (Mt)</label><output data-mos-id="value-vp" for="mos-slider-vp" id="mos-value-vp">5.8</output></div><input data-mos-id="slider-vp" id="mos-slider-vp" max="9" min="4" step="0.1" type="range" value="5.8"/><div class="ends"><span>4</span><span>9</span></div></div><div class="control"><div class="row"><label for="mos-slider-vk">Potash sales (Mt)</label><output data-mos-id="value-vk" for="mos-slider-vk" id="mos-value-vk">8.8</output></div><input data-mos-id="slider-vk" id="mos-slider-vk" max="11" min="5" step="0.1" type="range" value="8.8"/><div class="ends"><span>5</span><span>11</span></div></div><div class="control"><div class="row"><label for="mos-slider-cp">Phosphate conversion ($/t)</label><output data-mos-id="value-cp" for="mos-slider-cp" id="mos-value-cp">110</output></div><input data-mos-id="slider-cp" id="mos-slider-cp" max="180" min="50" step="1" type="range" value="110"/><div class="ends"><span>50</span><span>180</span></div></div><div class="control"><div class="row"><label for="mos-slider-ck">Potash production cost ($/t)</label><output data-mos-id="value-ck" for="mos-slider-ck" id="mos-value-ck">73</output></div><input data-mos-id="slider-ck" id="mos-slider-ck" max="120" min="40" step="1" type="range" value="73"/><div class="ends"><span>40</span><span>120</span></div></div><div class="control"><div class="row"><label for="mos-slider-ip">Phosphate idle costs ($M)</label><output data-mos-id="value-ip" for="mos-slider-ip" id="mos-value-ip">280</output></div><input data-mos-id="slider-ip" id="mos-slider-ip" max="450" min="0" step="1" type="range" value="280"/><div class="ends"><span>0</span><span>450</span></div></div><div class="control"><div class="row"><label for="mos-slider-ik">Potash idle costs ($M)</label><output data-mos-id="value-ik" for="mos-slider-ik" id="mos-value-ik">80</output></div><input data-mos-id="slider-ik" id="mos-slider-ik" max="150" min="0" step="1" type="range" value="80"/><div class="ends"><span>0</span><span>150</span></div></div><div class="control"><div class="row"><label for="mos-slider-vb">Brazil sales (Mt)</label><output data-mos-id="value-vb" for="mos-slider-vb" id="mos-value-vb">6.5</output></div><input data-mos-id="slider-vb" id="mos-slider-vb" max="12" min="4" step="0.1" type="range" value="6.5"/><div class="ends"><span>4</span><span>12</span></div></div><div class="control"><div class="row"><label for="mos-slider-mb">Brazil adjusted gross margin ($/t)</label><output data-mos-id="value-mb" for="mos-slider-mb" id="mos-value-mb">15</output></div><input data-mos-id="slider-mb" id="mos-slider-mb" max="100" min="-20" step="1" type="range" value="15"/><div class="ends"><span>-20</span><span>100</span></div></div><div class="control"><div class="row"><label for="mos-slider-corp">Corporate and other costs ($M)</label><output data-mos-id="value-corp" for="mos-slider-corp" id="mos-value-corp">190</output></div><input data-mos-id="slider-corp" id="mos-slider-corp" max="350" min="100" step="1" type="range" value="190"/><div class="ends"><span>100</span><span>350</span></div></div><div class="control"><div class="row"><label for="mos-slider-cash">Additional net divestiture proceeds ($M)</label><output data-mos-id="value-cash" for="mos-slider-cash" id="mos-value-cash">0</output></div><input data-mos-id="slider-cash" id="mos-slider-cash" max="500" min="0" step="5" type="range" value="0"/><div class="ends"><span>0</span><span>500</span></div></div></div></details></section>
+<footer><p>Prices in USD per metric tonne, except sulfur per long ton. Historical references are indicative, not verified extremes or statistical medians. Market inputs are the 11 December 2026 snapshot; TTM ends 30 September 2026. FY2027 operating and price assumptions are scenario estimates, not formal annual guidance. Data carried forward from our agreed weekly model, not refreshed.</p><p>Market cap uses a fixed implied share count; EV is independently editable. Additional cash proceeds reduce pro forma EV only. Changes are not saved after reloading. To update the published starting values, edit this file. Source references: <a href="https://stockanalysis.com/stocks/mos/statistics/">Stock Analysis</a> and <a href="https://investors.mosaicco.com/">Mosaic investor relations</a>.</p></footer>
+</div>
+<script>
+(function(){
+'use strict';
+function init(root){
+if(root.dataset.mosInitialized==='yes')return;
+const get=id=>root.querySelector('[data-mos-id="'+id+'"]');
+// One dashboard per page; use the original stable HTML IDs.
+
+'use strict';
+const commodities=[['dap','DAP selling price',300,950,830,[310,573,838]],['mop','MOP selling price',175,650,265,[181,255,632]],['rock','Phosphate rock',50,140,91,[61,80,125]],['sulfur','Sulfur',50,1000,615,[83,181,825]],['ammonia','Ammonia',200,1150,600,[287,435,619]]];
+const operations=[['vp','Phosphate sales (Mt)',4,9,5.8,.1],['vk','Potash sales (Mt)',5,11,8.8,.1],['cp','Phosphate conversion ($/t)',50,180,110,1],['ck','Potash production cost ($/t)',40,120,73,1],['ip','Phosphate idle costs ($M)',0,450,280,1],['ik','Potash idle costs ($M)',0,150,80,1],['vb','Brazil sales (Mt)',4,12,6.5,.1],['mb','Brazil adjusted gross margin ($/t)',-20,100,15,1],['corp','Corporate and other costs ($M)',100,350,190,1],['cash','Additional net divestiture proceeds ($M)',0,500,0,5]];
+const defaults=Object.fromEntries([...commodities,...operations].map(c=>[c[0],c[4]]));
+let state={...defaults};
+const marketDefaults={price:20.67,ev:12420,ebitda:1652};
+let market={...marketDefaults};
+const marketInputs=Object.fromEntries(["price","ev","ebitda","multiple"].map(k=>[k,get("market-"+k)]));
+const shares=6570/20.67;
+function showMarketError(message){const error=get("market-error");error.textContent=message;error.hidden=!message;}
+function marketFields(){for(const k of ["price","ev","ebitda"])marketInputs[k].value=market[k];marketInputs.multiple.value=market.ebitda>0&&market.ev>0?(market.ev/market.ebitda).toFixed(2):"";for(const i of Object.values(marketInputs))i.removeAttribute("aria-invalid");showMarketError("");}
+for(const k of ["price","ev","ebitda"]){marketInputs[k].addEventListener("input",()=>{const el=marketInputs[k],v=el.valueAsNumber;if(!Number.isFinite(v)||(k!=="ebitda"&&v<0)){el.setAttribute("aria-invalid","true");showMarketError("Enter a valid numeric value. Calculations retain the last valid value.");return;}el.removeAttribute("aria-invalid");market[k]=v;marketInputs.multiple.value=market.ebitda>0&&market.ev>0?(market.ev/market.ebitda).toFixed(2):"";marketInputs.multiple.removeAttribute("aria-invalid");showMarketError("");update();});}
+marketInputs.multiple.addEventListener("change",()=>{const el=marketInputs.multiple,v=el.valueAsNumber;if(!Number.isFinite(v)||v<=0||market.ev<=0){el.setAttribute("aria-invalid","true");showMarketError("Enter a positive multiple and positive EV to recalculate reported EBITDA.");return;}market.ebitda=market.ev/v;marketInputs.ebitda.value=Number(market.ebitda.toFixed(4));el.removeAttribute("aria-invalid");showMarketError("");update();});
+get("reset-market").addEventListener("click",()=>{market={...marketDefaults};marketFields();update();});
+const controls=new Map();
+const fmtB=n=>(n<0?'−':'')+'$'+(Math.abs(n)/1000).toFixed(2)+'B';
+function calculate(s){const ep=s.vp*(1154/5.945+s.dap-670-1.65*(s.rock-80)-.4*(s.sulfur-237)-.23*(s.ammonia-468)-(s.cp-125))-s.ip;const ek=s.vk*(1515/8.968+.92*(s.mop-255)-(s.ck-75))-273/(8.968*180)*s.vk*Math.max(0,s.mop-s.ck)-s.ik;const eb=s.vb*s.mb+68;return ep+ek+eb-s.corp;}
+function addControl(c,isPrice){const [key,label,min,max,def,extra]=c,step=isPrice?1:extra;const slider=get('slider-'+key),out=get('value-'+key);slider.addEventListener('input',()=>{state[key]=Number(slider.value);update()});const buttons=[];if(isPrice){slider.parentElement.querySelectorAll('button[data-price]').forEach(button=>{const v=Number(button.dataset.price);button.addEventListener('click',()=>{state[key]=v;update()});buttons.push([button,v]);});}controls.set(key,{slider,out,step,isPrice,buttons});}
+function update(){const ev=market.ev-state.cash,e=calculate(state);get("spread").textContent="$"+(state.dap-0.4*state.sulfur).toFixed(1);get("market-cap").textContent=fmtB(market.price*shares);get('ev').textContent=fmtB(ev);get('proforma').hidden=state.cash===0;get('ebitda').textContent=(e<0?'−':'')+'$'+(Math.abs(e)/1000).toFixed(3)+'B';get('multiple').textContent=e>0&&ev>=0?(ev/e).toFixed(2)+'x':'N/M';for(const [k,c] of controls){c.slider.value=state[k];c.out.textContent=(c.isPrice?'$':'')+state[k].toFixed(c.step===.1?1:0);for(const [b,v] of c.buttons)b.setAttribute('aria-pressed',String(state[k]===v));}}
+commodities.forEach(c=>addControl(c,true));operations.forEach(c=>addControl(c,false));get('reset').addEventListener('click',()=>{state={...defaults};update()});marketFields();update();get("preview-warning").hidden=true;
+
+root.dataset.mosInitialized='yes';
+}
+function start(){document.querySelectorAll('[data-mos-dashboard]').forEach(init);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+
+</script>
+
+</body>
+</html>
